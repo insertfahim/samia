@@ -22,6 +22,8 @@ import {
     TrendingUp,
     Share2,
     ExternalLink,
+    DollarSign,
+    Calendar,
 } from "lucide-react";
 
 interface Tripmate {
@@ -37,6 +39,12 @@ interface Tripmate {
     commonInterests: string[];
     sharedDestinations: string[];
     matchReason: string;
+    location: string;
+    age: number;
+    languages: string[];
+    budget: string;
+    availability: string;
+    lastActive: string;
 }
 
 interface TripmateSuggestionsProps {
@@ -203,17 +211,17 @@ export default function TripmateSuggestions({
             {/* Header */}
             <div className="flex items-center justify-between">
                 <div>
-                    <h2 className="text-2xl font-bold text-gray-900">
-                        Find Travel Companions
+                    <h2 className="text-2xl font-bold text-white">
+                        Recommended Travel Companions
                     </h2>
-                    <p className="text-gray-600 mt-1">
+                    <p className="text-white/70 mt-1">
                         Connect with travelers who share your interests and
                         travel style
                     </p>
                 </div>
                 <div className="flex items-center gap-2">
-                    <Users className="w-5 h-5 text-blue-500" />
-                    <span className="text-sm text-gray-600">
+                    <Users className="w-5 h-5 text-blue-400" />
+                    <span className="text-sm text-white/70">
                         Smart Matching
                     </span>
                 </div>
@@ -222,14 +230,14 @@ export default function TripmateSuggestions({
             {/* User Stats */}
             {showUserStats &&
                 (userInterests.length > 0 || userDestinations.length > 0) && (
-                    <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-                        <h3 className="text-sm font-medium text-blue-800 mb-3">
+                    <div className="bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl p-6">
+                        <h3 className="text-sm font-medium text-white mb-3">
                             Your Travel Profile:
                         </h3>
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                             {userInterests.length > 0 && (
                                 <div>
-                                    <h4 className="text-xs font-medium text-blue-700 mb-1">
+                                    <h4 className="text-xs font-medium text-white/80 mb-1">
                                         Interests
                                     </h4>
                                     <div className="flex flex-wrap gap-1">
@@ -238,7 +246,7 @@ export default function TripmateSuggestions({
                                                 <Badge
                                                     key={index}
                                                     variant="secondary"
-                                                    className="bg-blue-100 text-blue-800 text-xs"
+                                                    className="bg-blue-500/20 text-blue-300 text-xs border border-blue-500/30"
                                                 >
                                                     {interest}
                                                 </Badge>
@@ -249,7 +257,7 @@ export default function TripmateSuggestions({
                             )}
                             {userDestinations.length > 0 && (
                                 <div>
-                                    <h4 className="text-xs font-medium text-blue-700 mb-1">
+                                    <h4 className="text-xs font-medium text-white/80 mb-1">
                                         Previous Destinations
                                     </h4>
                                     <div className="flex flex-wrap gap-1">
@@ -259,7 +267,7 @@ export default function TripmateSuggestions({
                                                 <Badge
                                                     key={index}
                                                     variant="outline"
-                                                    className="text-xs"
+                                                    className="text-xs border-white/30 text-white/70"
                                                 >
                                                     {destination}
                                                 </Badge>
@@ -267,7 +275,7 @@ export default function TripmateSuggestions({
                                         {userDestinations.length > 5 && (
                                             <Badge
                                                 variant="outline"
-                                                className="text-xs"
+                                                className="text-xs border-white/30 text-white/70"
                                             >
                                                 +{userDestinations.length - 5}{" "}
                                                 more
@@ -285,25 +293,25 @@ export default function TripmateSuggestions({
                 {tripmates.map((tripmate) => (
                     <Card
                         key={tripmate.id}
-                        className="group hover:shadow-lg transition-all duration-200 cursor-pointer"
+                        className="group bg-white/10 backdrop-blur-md border-white/20 hover:bg-white/20 transition-all duration-300 cursor-pointer hover:-translate-y-2"
                         onClick={() => setSelectedTripmate(tripmate)}
                     >
                         <CardHeader className="pb-3">
                             <div className="flex items-start justify-between">
                                 <div className="flex items-center gap-3">
-                                    <Avatar className="w-12 h-12">
+                                    <Avatar className="w-12 h-12 border-2 border-white/20">
                                         <AvatarImage
                                             src={tripmate.image || undefined}
                                         />
-                                        <AvatarFallback>
+                                        <AvatarFallback className="bg-gradient-to-r from-blue-500 to-purple-600 text-white">
                                             {tripmate.name?.charAt(0) || "T"}
                                         </AvatarFallback>
                                     </Avatar>
                                     <div>
-                                        <CardTitle className="text-lg">
+                                        <CardTitle className="text-lg text-white">
                                             {tripmate.name}
                                         </CardTitle>
-                                        <CardDescription className="flex items-center gap-1 mt-1">
+                                        <CardDescription className="flex items-center gap-1 mt-1 text-white/70">
                                             <Globe className="w-4 h-4" />
                                             {tripmate.tripsCompleted} trips
                                             completed
@@ -323,7 +331,7 @@ export default function TripmateSuggestions({
                                         )}
                                         %
                                     </Badge>
-                                    <p className="text-xs text-gray-500 mt-1">
+                                    <p className="text-xs text-white/50 mt-1">
                                         {getCompatibilityText(
                                             tripmate.compatibilityScore
                                         )}
@@ -334,109 +342,153 @@ export default function TripmateSuggestions({
 
                         <CardContent className="pt-0">
                             {/* Bio */}
-                            {tripmate.bio && (
-                                <p className="text-sm text-gray-600 mb-3 line-clamp-2">
-                                    {tripmate.bio}
-                                </p>
-                            )}
+                            <p className="text-sm text-white/70 mb-3 line-clamp-2">
+                                {tripmate.bio}
+                            </p>
 
-                            {/* Travel Style */}
-                            <div className="mb-3">
-                                <Badge variant="outline" className="text-xs">
-                                    {tripmate.travelStyle}
-                                </Badge>
+                            {/* Location and Age */}
+                            <div className="flex items-center gap-4 text-sm text-white/60 mb-3">
+                                <div className="flex items-center gap-1">
+                                    <MapPin className="w-4 h-4" />
+                                    {tripmate.location}
+                                </div>
+                                <div className="flex items-center gap-1">
+                                    <span>•</span>
+                                    <span>{tripmate.age} years old</span>
+                                </div>
+                            </div>
+
+                            {/* Languages */}
+                            {tripmate.languages &&
+                                tripmate.languages.length > 0 && (
+                                    <div className="mb-3">
+                                        <div className="flex flex-wrap gap-1">
+                                            {tripmate.languages
+                                                .slice(0, 3)
+                                                .map((language, index) => (
+                                                    <Badge
+                                                        key={index}
+                                                        variant="secondary"
+                                                        className="text-xs bg-blue-500/20 text-blue-300 border border-blue-500/30"
+                                                    >
+                                                        {language}
+                                                    </Badge>
+                                                ))}
+                                            {tripmate.languages.length > 3 && (
+                                                <Badge
+                                                    variant="secondary"
+                                                    className="text-xs bg-blue-500/20 text-blue-300 border border-blue-500/30"
+                                                >
+                                                    +
+                                                    {tripmate.languages.length -
+                                                        3}
+                                                </Badge>
+                                            )}
+                                        </div>
+                                    </div>
+                                )}
+
+                            {/* Budget and Availability */}
+                            <div className="flex items-center justify-between mb-4">
+                                <div className="flex items-center gap-4 text-sm text-white/60">
+                                    <div className="flex items-center gap-1">
+                                        <DollarSign className="w-4 h-4" />
+                                        {tripmate.budget}
+                                    </div>
+                                    <div className="flex items-center gap-1">
+                                        <Calendar className="w-4 h-4" />
+                                        {tripmate.availability}
+                                    </div>
+                                </div>
+                                <div className="text-xs text-white/50">
+                                    {tripmate.lastActive}
+                                </div>
                             </div>
 
                             {/* Common Interests */}
-                            {tripmate.commonInterests.length > 0 && (
-                                <div className="mb-3">
-                                    <h4 className="text-xs font-medium text-gray-700 mb-1">
-                                        Common Interests
-                                    </h4>
-                                    <div className="flex flex-wrap gap-1">
-                                        {tripmate.commonInterests
-                                            .slice(0, 3)
-                                            .map((interest, index) => (
+                            {tripmate.commonInterests &&
+                                tripmate.commonInterests.length > 0 && (
+                                    <div className="mb-3">
+                                        <p className="text-xs text-white/50 mb-1">
+                                            Common Interests:
+                                        </p>
+                                        <div className="flex flex-wrap gap-1">
+                                            {tripmate.commonInterests
+                                                .slice(0, 3)
+                                                .map((interest, index) => (
+                                                    <Badge
+                                                        key={index}
+                                                        variant="secondary"
+                                                        className="text-xs bg-green-500/20 text-green-300 border border-green-500/30"
+                                                    >
+                                                        {interest}
+                                                    </Badge>
+                                                ))}
+                                            {tripmate.commonInterests.length >
+                                                3 && (
                                                 <Badge
-                                                    key={index}
                                                     variant="secondary"
-                                                    className="text-xs bg-green-100 text-green-800"
+                                                    className="text-xs bg-green-500/20 text-green-300 border border-green-500/30"
                                                 >
-                                                    {interest}
+                                                    +
+                                                    {tripmate.commonInterests
+                                                        .length - 3}
                                                 </Badge>
-                                            ))}
-                                        {tripmate.commonInterests.length >
-                                            3 && (
-                                            <Badge
-                                                variant="secondary"
-                                                className="text-xs bg-green-100 text-green-800"
-                                            >
-                                                +
-                                                {tripmate.commonInterests
-                                                    .length - 3}
-                                            </Badge>
-                                        )}
+                                            )}
+                                        </div>
                                     </div>
-                                </div>
-                            )}
+                                )}
 
                             {/* Shared Destinations */}
-                            {tripmate.sharedDestinations.length > 0 && (
-                                <div className="mb-3">
-                                    <h4 className="text-xs font-medium text-gray-700 mb-1">
-                                        Shared Destinations
-                                    </h4>
-                                    <div className="flex flex-wrap gap-1">
-                                        {tripmate.sharedDestinations
-                                            .slice(0, 2)
-                                            .map((destination, index) => (
+                            {tripmate.sharedDestinations &&
+                                tripmate.sharedDestinations.length > 0 && (
+                                    <div className="mb-3">
+                                        <p className="text-xs text-white/50 mb-1">
+                                            Shared Destinations:
+                                        </p>
+                                        <div className="flex flex-wrap gap-1">
+                                            {tripmate.sharedDestinations
+                                                .slice(0, 2)
+                                                .map((destination, index) => (
+                                                    <Badge
+                                                        key={index}
+                                                        variant="secondary"
+                                                        className="text-xs bg-purple-500/20 text-purple-300 border border-purple-500/30"
+                                                    >
+                                                        {destination}
+                                                    </Badge>
+                                                ))}
+                                            {tripmate.sharedDestinations
+                                                .length > 2 && (
                                                 <Badge
-                                                    key={index}
-                                                    variant="outline"
-                                                    className="text-xs"
+                                                    variant="secondary"
+                                                    className="text-xs bg-purple-500/20 text-purple-300 border border-purple-500/30"
                                                 >
-                                                    <MapPin className="w-3 h-3 mr-1" />
-                                                    {destination}
+                                                    +
+                                                    {tripmate.sharedDestinations
+                                                        .length - 2}
                                                 </Badge>
-                                            ))}
-                                        {tripmate.sharedDestinations.length >
-                                            2 && (
-                                            <Badge
-                                                variant="outline"
-                                                className="text-xs"
-                                            >
-                                                +
-                                                {tripmate.sharedDestinations
-                                                    .length - 2}{" "}
-                                                more
-                                            </Badge>
-                                        )}
+                                            )}
+                                        </div>
                                     </div>
-                                </div>
-                            )}
+                                )}
 
                             {/* Action Buttons */}
-                            <div className="flex gap-2 mt-4">
+                            <div className="flex gap-2">
                                 <Button
-                                    className="flex-1"
+                                    className="flex-1 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700"
                                     onClick={(e) => {
                                         e.stopPropagation();
-                                        handleSendRequest(tripmate.id);
+                                        // Handle connect functionality
                                     }}
-                                    disabled={sendingRequest === tripmate.id}
                                 >
-                                    {sendingRequest === tripmate.id ? (
-                                        "Sending..."
-                                    ) : (
-                                        <>
-                                            <UserPlus className="w-4 h-4 mr-2" />
-                                            Connect
-                                        </>
-                                    )}
+                                    <Users className="w-4 h-4 mr-2" />
+                                    Connect
                                 </Button>
                                 <Button
                                     variant="outline"
                                     size="sm"
+                                    className="border-white/30 text-white/70 hover:bg-white/10 bg-transparent"
                                     onClick={(e) => {
                                         e.stopPropagation();
                                         setSelectedTripmate(tripmate);
@@ -453,15 +505,17 @@ export default function TripmateSuggestions({
             {/* No Tripmates Found */}
             {tripmates.length === 0 && !loading && (
                 <div className="text-center py-12">
-                    <Users className="w-16 h-16 text-gray-400 mx-auto mb-4" />
-                    <h3 className="text-lg font-medium text-gray-900 mb-2">
+                    <div className="p-4 bg-gradient-to-r from-blue-100 to-purple-100 rounded-full w-fit mx-auto mb-6">
+                        <Users className="w-16 h-16 text-blue-600" />
+                    </div>
+                    <h3 className="text-lg font-medium text-white mb-2">
                         No tripmates found
                     </h3>
-                    <p className="text-gray-600 mb-4">
-                        We couldn't find any travelers that match your profile
-                        right now.
+                    <p className="text-white/70 mb-4">
+                        We couldn&apos;t find any travelers that match your
+                        profile right now.
                     </p>
-                    <p className="text-sm text-gray-500">
+                    <p className="text-sm text-white/50">
                         Try updating your travel interests or check back later!
                     </p>
                 </div>
@@ -469,28 +523,28 @@ export default function TripmateSuggestions({
 
             {/* Tripmate Details Modal */}
             {selectedTripmate && (
-                <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
-                    <div className="bg-white rounded-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+                <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+                    <div className="bg-white/10 backdrop-blur-md rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto border border-white/20">
                         <div className="p-6">
                             <div className="flex items-center justify-between mb-6">
                                 <div className="flex items-center gap-4">
-                                    <Avatar className="w-16 h-16">
+                                    <Avatar className="w-16 h-16 border-2 border-white/20">
                                         <AvatarImage
                                             src={
                                                 selectedTripmate.image ||
                                                 undefined
                                             }
                                         />
-                                        <AvatarFallback className="text-lg">
+                                        <AvatarFallback className="text-lg bg-gradient-to-r from-blue-500 to-purple-600 text-white">
                                             {selectedTripmate.name?.charAt(0) ||
                                                 "T"}
                                         </AvatarFallback>
                                     </Avatar>
                                     <div>
-                                        <h3 className="text-xl font-bold">
+                                        <h3 className="text-xl font-bold text-white">
                                             {selectedTripmate.name}
                                         </h3>
-                                        <p className="text-gray-600">
+                                        <p className="text-white/70">
                                             {selectedTripmate.tripsCompleted}{" "}
                                             trips completed
                                         </p>
@@ -499,6 +553,7 @@ export default function TripmateSuggestions({
                                 <Button
                                     variant="ghost"
                                     size="sm"
+                                    className="text-white hover:bg-white/10"
                                     onClick={() => setSelectedTripmate(null)}
                                 >
                                     ×
@@ -506,13 +561,13 @@ export default function TripmateSuggestions({
                             </div>
 
                             {/* Compatibility Score */}
-                            <div className="bg-gray-50 rounded-lg p-4 mb-6">
+                            <div className="bg-white/10 backdrop-blur-sm rounded-2xl p-4 mb-6 border border-white/20">
                                 <div className="flex items-center justify-between">
                                     <div>
-                                        <h4 className="font-medium">
+                                        <h4 className="font-medium text-white">
                                             Compatibility Score
                                         </h4>
-                                        <p className="text-sm text-gray-600">
+                                        <p className="text-sm text-white/70">
                                             {selectedTripmate.matchReason}
                                         </p>
                                     </div>
@@ -528,7 +583,7 @@ export default function TripmateSuggestions({
                                             )}
                                             %
                                         </Badge>
-                                        <p className="text-sm text-gray-500 mt-1">
+                                        <p className="text-sm text-white/50 mt-1">
                                             {getCompatibilityText(
                                                 selectedTripmate.compatibilityScore
                                             )}
@@ -542,10 +597,10 @@ export default function TripmateSuggestions({
                                 {/* Bio */}
                                 {selectedTripmate.bio && (
                                     <div>
-                                        <h4 className="font-medium mb-2">
+                                        <h4 className="font-medium text-white mb-2">
                                             About
                                         </h4>
-                                        <p className="text-gray-600">
+                                        <p className="text-white/70">
                                             {selectedTripmate.bio}
                                         </p>
                                     </div>
@@ -553,19 +608,85 @@ export default function TripmateSuggestions({
 
                                 {/* Travel Style */}
                                 <div>
-                                    <h4 className="font-medium mb-2">
+                                    <h4 className="font-medium text-white mb-2">
                                         Travel Style
                                     </h4>
-                                    <Badge variant="outline">
+                                    <Badge
+                                        variant="outline"
+                                        className="border-white/30 text-white/70"
+                                    >
                                         {selectedTripmate.travelStyle}
                                     </Badge>
+                                </div>
+
+                                {/* Location and Age */}
+                                <div>
+                                    <h4 className="font-medium text-white mb-2">
+                                        Location & Age
+                                    </h4>
+                                    <div className="flex items-center gap-4 text-sm text-white/70">
+                                        <div className="flex items-center gap-1">
+                                            <MapPin className="w-4 h-4" />
+                                            {selectedTripmate.location}
+                                        </div>
+                                        <div className="flex items-center gap-1">
+                                            <span>•</span>
+                                            <span>
+                                                {selectedTripmate.age} years old
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {/* Languages */}
+                                {selectedTripmate.languages &&
+                                    selectedTripmate.languages.length > 0 && (
+                                        <div>
+                                            <h4 className="font-medium text-white mb-2">
+                                                Languages
+                                            </h4>
+                                            <div className="flex flex-wrap gap-2">
+                                                {selectedTripmate.languages.map(
+                                                    (language, index) => (
+                                                        <Badge
+                                                            key={index}
+                                                            variant="secondary"
+                                                            className="bg-blue-500/20 text-blue-300 border border-blue-500/30"
+                                                        >
+                                                            {language}
+                                                        </Badge>
+                                                    )
+                                                )}
+                                            </div>
+                                        </div>
+                                    )}
+
+                                {/* Budget and Availability */}
+                                <div>
+                                    <h4 className="font-medium text-white mb-2">
+                                        Budget & Availability
+                                    </h4>
+                                    <div className="flex items-center gap-4 text-sm text-white/70">
+                                        <div className="flex items-center gap-1">
+                                            <DollarSign className="w-4 h-4" />
+                                            {selectedTripmate.budget}
+                                        </div>
+                                        <div className="flex items-center gap-1">
+                                            <Calendar className="w-4 h-4" />
+                                            {selectedTripmate.availability}
+                                        </div>
+                                    </div>
+                                    <p className="text-xs text-white/50 mt-1">
+                                        Last active:{" "}
+                                        {selectedTripmate.lastActive}
+                                    </p>
                                 </div>
 
                                 {/* Common Interests */}
                                 {selectedTripmate.commonInterests.length >
                                     0 && (
                                     <div>
-                                        <h4 className="font-medium mb-2">
+                                        <h4 className="font-medium text-white mb-2">
                                             Common Interests
                                         </h4>
                                         <div className="flex flex-wrap gap-2">
@@ -574,7 +695,7 @@ export default function TripmateSuggestions({
                                                     <Badge
                                                         key={index}
                                                         variant="secondary"
-                                                        className="bg-green-100 text-green-800"
+                                                        className="bg-blue-500/20 text-blue-300 border border-blue-500/30"
                                                     >
                                                         {interest}
                                                     </Badge>
@@ -588,7 +709,7 @@ export default function TripmateSuggestions({
                                 {selectedTripmate.sharedDestinations.length >
                                     0 && (
                                     <div>
-                                        <h4 className="font-medium mb-2">
+                                        <h4 className="font-medium text-white mb-2">
                                             Shared Destinations
                                         </h4>
                                         <div className="flex flex-wrap gap-2">
@@ -597,6 +718,7 @@ export default function TripmateSuggestions({
                                                     <Badge
                                                         key={index}
                                                         variant="outline"
+                                                        className="border-white/30 text-white/70"
                                                     >
                                                         <MapPin className="w-3 h-3 mr-1" />
                                                         {destination}
@@ -611,7 +733,7 @@ export default function TripmateSuggestions({
                                 {selectedTripmate.travelInterests.length >
                                     0 && (
                                     <div>
-                                        <h4 className="font-medium mb-2">
+                                        <h4 className="font-medium text-white mb-2">
                                             Travel Interests
                                         </h4>
                                         <div className="flex flex-wrap gap-2">
@@ -620,6 +742,7 @@ export default function TripmateSuggestions({
                                                     <Badge
                                                         key={index}
                                                         variant="outline"
+                                                        className="border-white/30 text-white/70"
                                                     >
                                                         {interest}
                                                     </Badge>
@@ -630,9 +753,9 @@ export default function TripmateSuggestions({
                                 )}
 
                                 {/* Action Buttons */}
-                                <div className="flex gap-3 pt-6 border-t">
+                                <div className="flex gap-3 pt-6 border-t border-white/20">
                                     <Button
-                                        className="flex-1"
+                                        className="flex-1 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700"
                                         onClick={() => {
                                             handleSendRequest(
                                                 selectedTripmate.id
@@ -656,6 +779,7 @@ export default function TripmateSuggestions({
                                     </Button>
                                     <Button
                                         variant="outline"
+                                        className="border-white/30 text-white/70 hover:bg-white/10"
                                         onClick={() =>
                                             handleShareTripmate(
                                                 selectedTripmate

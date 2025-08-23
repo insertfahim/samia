@@ -3,492 +3,907 @@
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { Badge } from "@/components/ui/badge";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
-    Card,
-    CardContent,
-    CardHeader,
-    CardTitle,
-    CardFooter,
-} from "@/components/ui/card";
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from "@/components/ui/select";
 import {
     User,
     Camera,
-    Save,
+    Upload,
+    Trash2,
+    Plus,
     X,
+    MapPin,
     Globe,
     Heart,
+    DollarSign,
+    Calendar,
     Languages,
+    Shield,
     Eye,
+    EyeOff,
     Mail,
+    Phone,
+    Instagram,
+    Twitter,
+    Linkedin,
+    Globe as WebsiteIcon,
 } from "lucide-react";
 
-interface ProfileFormProps {
-    user: {
-        id: string;
-        name: string | null;
-        email: string;
-        image: string | null;
-        bio: string | null;
-        profile?: {
-            travelInterests: string[] | null;
-            travelStyle: string | null;
-            languages: string[] | null;
-            profileVisibility: string;
-        } | null;
-    };
-    onSave: (profileData: any) => void;
-    onCancel: () => void;
+interface ProfileData {
+    // Personal Information
+    firstName: string;
+    lastName: string;
+    email: string;
+    phone: string;
+    dateOfBirth: string;
+    location: string;
+    bio: string;
+    profileImage: string | null;
+
+    // Travel Preferences
+    travelStyle: string;
+    budget: string;
+    availability: string;
+    languages: string[];
+    travelInterests: string[];
+    visitedDestinations: string[];
+
+    // Social Media
+    instagram: string;
+    twitter: string;
+    linkedin: string;
+    website: string;
+
+    // Privacy Settings
+    profileVisibility: string;
+    showEmail: boolean;
+    showPhone: boolean;
+    allowMessages: boolean;
 }
 
-const travelInterestsOptions = [
-    { value: "Adventure", icon: "🏔️", color: "from-orange-500 to-red-500" },
-    { value: "Culture", icon: "🏛️", color: "from-purple-500 to-indigo-500" },
-    {
-        value: "Food & Dining",
-        icon: "🍽️",
-        color: "from-yellow-500 to-orange-500",
-    },
-    { value: "Nature", icon: "🌿", color: "from-green-500 to-emerald-500" },
-    { value: "History", icon: "📜", color: "from-amber-500 to-yellow-500" },
-    { value: "Art & Museums", icon: "🎨", color: "from-pink-500 to-rose-500" },
-    { value: "Shopping", icon: "🛍️", color: "from-blue-500 to-cyan-500" },
-    { value: "Relaxation", icon: "🧘", color: "from-teal-500 to-green-500" },
-    { value: "Photography", icon: "📸", color: "from-gray-500 to-slate-500" },
-    { value: "Sports", icon: "⚽", color: "from-red-500 to-pink-500" },
-    { value: "Music", icon: "🎵", color: "from-indigo-500 to-purple-500" },
-    { value: "Architecture", icon: "🏗️", color: "from-slate-500 to-gray-500" },
-    { value: "Beach", icon: "🏖️", color: "from-cyan-500 to-blue-500" },
-    { value: "Mountains", icon: "⛰️", color: "from-stone-500 to-gray-500" },
-    { value: "Cities", icon: "🏙️", color: "from-blue-500 to-indigo-500" },
-    { value: "Rural", icon: "🌾", color: "from-green-500 to-lime-500" },
-    { value: "Wildlife", icon: "🦁", color: "from-orange-500 to-amber-500" },
-    { value: "Spiritual", icon: "🕉️", color: "from-purple-500 to-violet-500" },
-    { value: "Nightlife", icon: "🌃", color: "from-purple-500 to-pink-500" },
-    { value: "Family", icon: "👨‍👩‍👧‍👦", color: "from-blue-500 to-cyan-500" },
+const travelStyles = [
+    "adventure",
+    "budget",
+    "luxury",
+    "cultural",
+    "solo",
+    "family",
+    "wellness",
+    "party",
 ];
 
-const travelStyleOptions = [
-    { value: "Backpacker", icon: "🎒", color: "text-orange-600" },
-    { value: "Budget", icon: "💰", color: "text-green-600" },
-    { value: "Mid-range", icon: "⭐", color: "text-blue-600" },
-    { value: "Luxury", icon: "💎", color: "text-purple-600" },
-    { value: "Adventure", icon: "🏃", color: "text-red-600" },
-    { value: "Cultural", icon: "🏛️", color: "text-amber-600" },
-    { value: "Relaxation", icon: "🧘", color: "text-teal-600" },
-    { value: "Business", icon: "💼", color: "text-gray-600" },
-    { value: "Family", icon: "👨‍👩‍👧‍👦", color: "text-blue-600" },
-    { value: "Solo", icon: "🚶", color: "text-indigo-600" },
-    { value: "Group", icon: "👥", color: "text-pink-600" },
+const budgetRanges = [
+    "$500-1000",
+    "$1000-2500",
+    "$2500-5000",
+    "$5000-10000",
+    "$10000+",
+];
+
+const availabilityOptions = [
+    "Flexible",
+    "Weekends only",
+    "Summer 2024",
+    "Winter 2024",
+    "Year-round",
+    "Quarterly",
+    "School holidays",
 ];
 
 const languageOptions = [
-    { value: "English", flag: "🇺🇸" },
-    { value: "Spanish", flag: "🇪🇸" },
-    { value: "French", flag: "🇫🇷" },
-    { value: "German", flag: "🇩🇪" },
-    { value: "Italian", flag: "🇮🇹" },
-    { value: "Portuguese", flag: "🇵🇹" },
-    { value: "Russian", flag: "🇷🇺" },
-    { value: "Chinese", flag: "🇨🇳" },
-    { value: "Japanese", flag: "🇯🇵" },
-    { value: "Korean", flag: "🇰🇷" },
-    { value: "Arabic", flag: "🇸🇦" },
-    { value: "Hindi", flag: "🇮🇳" },
-    { value: "Other", flag: "🌍" },
+    "English",
+    "Spanish",
+    "French",
+    "German",
+    "Italian",
+    "Portuguese",
+    "Russian",
+    "Chinese",
+    "Japanese",
+    "Korean",
+    "Arabic",
+    "Hindi",
+    "Dutch",
+    "Swedish",
+    "Norwegian",
+    "Danish",
+    "Finnish",
+    "Polish",
+    "Turkish",
+    "Greek",
+    "Hebrew",
+    "Thai",
+    "Vietnamese",
+    "Indonesian",
 ];
 
-export default function ProfileForm({
-    user,
-    onSave,
-    onCancel,
-}: ProfileFormProps) {
-    const [formData, setFormData] = useState({
-        name: user.name || "",
-        bio: user.bio || "",
-        travelInterests: user.profile?.travelInterests || [],
-        travelStyle: user.profile?.travelStyle || "",
-        languages: user.profile?.languages || [],
-        profileVisibility: user.profile?.profileVisibility || "public",
-    });
-    const [isLoading, setIsLoading] = useState(false);
-    const [errors, setErrors] = useState<Record<string, string>>({});
+const interestOptions = [
+    "adventure",
+    "culture",
+    "food",
+    "photography",
+    "hiking",
+    "budget",
+    "sustainability",
+    "local culture",
+    "backpacking",
+    "volunteering",
+    "luxury",
+    "wine",
+    "wellness",
+    "art",
+    "nature",
+    "wildlife",
+    "camping",
+    "history",
+    "architecture",
+    "religion",
+    "museums",
+    "cultural heritage",
+    "solo travel",
+    "authentic experiences",
+    "minimalism",
+    "slow travel",
+    "yoga",
+    "meditation",
+    "spirituality",
+    "healing",
+    "music festivals",
+    "nightlife",
+    "live music",
+    "dancing",
+    "urban exploration",
+    "family travel",
+    "educational tourism",
+    "science",
+    "learning",
+    "extreme sports",
+    "rock climbing",
+    "skydiving",
+    "bungee jumping",
+];
 
-    const handleInputChange = (field: string, value: any) => {
-        setFormData((prev) => ({
+export default function ProfileForm() {
+    const [profileData, setProfileData] = useState<ProfileData>({
+        firstName: "Alex",
+        lastName: "Johnson",
+        email: "alex.johnson@example.com",
+        phone: "+1 (555) 123-4567",
+        dateOfBirth: "1995-03-15",
+        location: "Los Angeles, CA",
+        bio: "Passionate traveler and adventure seeker. Love exploring new cultures and pushing my limits with extreme sports.",
+        profileImage: null,
+        travelStyle: "adventure",
+        budget: "$2500-5000",
+        availability: "Flexible",
+        languages: ["English", "Spanish"],
+        travelInterests: [
+            "adventure",
+            "culture",
+            "food",
+            "photography",
+            "extreme sports",
+        ],
+        visitedDestinations: ["Japan", "Thailand", "Italy", "Mexico", "Peru"],
+        instagram: "@alexjohnson",
+        twitter: "@alexjohnson",
+        linkedin: "alexjohnson",
+        website: "alexjohnson.com",
+        profileVisibility: "public",
+        showEmail: true,
+        showPhone: false,
+        allowMessages: true,
+    });
+
+    const [newLanguage, setNewLanguage] = useState("");
+    const [newInterest, setNewInterest] = useState("");
+    const [newDestination, setNewDestination] = useState("");
+    const [activeTab, setActiveTab] = useState("personal");
+
+    const handleInputChange = (field: keyof ProfileData, value: any) => {
+        setProfileData((prev) => ({
             ...prev,
             [field]: value,
         }));
+    };
 
-        // Clear error when user starts typing
-        if (errors[field]) {
-            setErrors((prev) => ({
-                ...prev,
-                [field]: "",
-            }));
+    const addLanguage = () => {
+        if (newLanguage && !profileData.languages.includes(newLanguage)) {
+            handleInputChange("languages", [
+                ...profileData.languages,
+                newLanguage,
+            ]);
+            setNewLanguage("");
         }
     };
 
-    const handleInterestToggle = (interest: string) => {
-        const currentInterests = formData.travelInterests;
-        const updatedInterests = currentInterests.includes(interest)
-            ? currentInterests.filter((i) => i !== interest)
-            : [...currentInterests, interest];
-
-        handleInputChange("travelInterests", updatedInterests);
+    const removeLanguage = (language: string) => {
+        handleInputChange(
+            "languages",
+            profileData.languages.filter((l) => l !== language)
+        );
     };
 
-    const handleLanguageToggle = (language: string) => {
-        const currentLanguages = formData.languages;
-        const updatedLanguages = currentLanguages.includes(language)
-            ? currentLanguages.filter((l) => l !== language)
-            : [...currentLanguages, language];
-
-        handleInputChange("languages", updatedLanguages);
-    };
-
-    const validateForm = (): boolean => {
-        const newErrors: Record<string, string> = {};
-
-        if (!formData.name.trim()) {
-            newErrors.name = "Name is required";
-        }
-
-        if (formData.bio && formData.bio.length > 500) {
-            newErrors.bio = "Bio must be less than 500 characters";
-        }
-
-        setErrors(newErrors);
-        return Object.keys(newErrors).length === 0;
-    };
-
-    const handleSubmit = async (e: React.FormEvent) => {
-        e.preventDefault();
-
-        if (!validateForm()) {
-            return;
-        }
-
-        setIsLoading(true);
-        try {
-            await onSave(formData);
-        } catch (error) {
-            console.error("Error saving profile:", error);
-        } finally {
-            setIsLoading(false);
+    const addInterest = () => {
+        if (newInterest && !profileData.travelInterests.includes(newInterest)) {
+            handleInputChange("travelInterests", [
+                ...profileData.travelInterests,
+                newInterest,
+            ]);
+            setNewInterest("");
         }
     };
+
+    const removeInterest = (interest: string) => {
+        handleInputChange(
+            "travelInterests",
+            profileData.travelInterests.filter((i) => i !== interest)
+        );
+    };
+
+    const addDestination = () => {
+        if (
+            newDestination &&
+            !profileData.visitedDestinations.includes(newDestination)
+        ) {
+            handleInputChange("visitedDestinations", [
+                ...profileData.visitedDestinations,
+                newDestination,
+            ]);
+            setNewDestination("");
+        }
+    };
+
+    const removeDestination = (destination: string) => {
+        handleInputChange(
+            "visitedDestinations",
+            profileData.visitedDestinations.filter((d) => d !== destination)
+        );
+    };
+
+    const handleImageUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
+        const file = event.target.files?.[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                handleInputChange("profileImage", e.target?.result as string);
+            };
+            reader.readAsDataURL(file);
+        }
+    };
+
+    const tabs = [
+        { id: "personal", label: "Personal Info", icon: User },
+        { id: "travel", label: "Travel Preferences", icon: Globe },
+        { id: "social", label: "Social Media", icon: Heart },
+        { id: "privacy", label: "Privacy", icon: Shield },
+    ];
 
     return (
-        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 z-50">
-            <Card className="w-full max-w-4xl max-h-[90vh] overflow-y-auto bg-white/95 backdrop-blur-md border-white/50 shadow-strong animate-scale-in">
-                <CardHeader className="bg-gradient-to-r from-blue-50 to-purple-50 border-b border-white/50">
-                    <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-3">
-                            <div className="p-2 bg-gradient-to-r from-blue-500 to-purple-600 rounded-xl">
-                                <User className="w-6 h-6 text-white" />
-                            </div>
-                            <div>
-                                <CardTitle className="text-2xl font-bold text-gray-900">
-                                    Edit Profile
-                                </CardTitle>
-                                <p className="text-gray-600">
-                                    Update your travel preferences and personal
-                                    information
-                                </p>
-                            </div>
-                        </div>
-                        <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={onCancel}
-                            className="border-gray-300 hover:bg-gray-100 text-gray-700 transition-all duration-300"
+        <div className="space-y-8">
+            {/* Tab Navigation */}
+            <div className="flex space-x-1 bg-white/5 rounded-xl p-1">
+                {tabs.map((tab) => {
+                    const Icon = tab.icon;
+                    return (
+                        <button
+                            key={tab.id}
+                            onClick={() => setActiveTab(tab.id)}
+                            className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 ${
+                                activeTab === tab.id
+                                    ? "bg-white/20 text-white"
+                                    : "text-white/70 hover:text-white hover:bg-white/10"
+                            }`}
                         >
-                            <X className="w-4 h-4" />
-                        </Button>
-                    </div>
-                </CardHeader>
+                            <Icon className="w-4 h-4" />
+                            {tab.label}
+                        </button>
+                    );
+                })}
+            </div>
 
-                <CardContent className="p-6">
-                    <form onSubmit={handleSubmit} className="space-y-8">
-                        {/* Avatar and Email Section */}
-                        <div className="animate-fade-in-up stagger-1">
-                            <div className="flex items-center space-x-6 p-6 bg-gradient-to-r from-gray-50 to-blue-50 rounded-2xl border border-white/50">
-                                <div className="relative">
-                                    <div className="w-24 h-24 rounded-full bg-gradient-to-r from-blue-500 to-purple-600 flex items-center justify-center shadow-medium">
-                                        {user.image ? (
-                                            <img
-                                                src={user.image}
-                                                alt="Profile"
-                                                className="w-24 h-24 rounded-full object-cover"
-                                            />
-                                        ) : (
-                                            <User className="w-12 h-12 text-white" />
-                                        )}
-                                    </div>
-                                    <button
-                                        type="button"
-                                        className="absolute -bottom-2 -right-2 bg-gradient-to-r from-blue-500 to-purple-600 text-white rounded-full p-2 hover:scale-110 transition-all duration-300 shadow-medium"
-                                    >
-                                        <Camera className="w-4 h-4" />
-                                    </button>
-                                </div>
-                                <div>
-                                    <div className="flex items-center gap-2 mb-2">
-                                        <Mail className="w-4 h-4 text-gray-500" />
-                                        <p className="text-sm font-medium text-gray-700">
-                                            {user.email}
-                                        </p>
-                                    </div>
-                                    <p className="text-xs text-gray-500">
-                                        Email cannot be changed
-                                    </p>
-                                </div>
-                            </div>
-                        </div>
-
-                        {/* Basic Information */}
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 animate-fade-in-up stagger-2">
-                            <div>
-                                <Label
-                                    htmlFor="name"
-                                    className="text-sm font-semibold text-gray-700 mb-2 block"
-                                >
-                                    Full Name *
-                                </Label>
-                                <Input
-                                    type="text"
-                                    id="name"
-                                    value={formData.name}
-                                    onChange={(e) =>
-                                        handleInputChange(
-                                            "name",
-                                            e.target.value
-                                        )
-                                    }
-                                    className={`transition-all duration-300 ${
-                                        errors.name
-                                            ? "border-red-500 focus:border-red-500 focus:ring-red-500"
-                                            : "border-gray-300 focus:border-blue-500 focus:ring-blue-500"
-                                    }`}
-                                    placeholder="Enter your full name"
+            {/* Personal Information Tab */}
+            {activeTab === "personal" && (
+                <div className="space-y-6">
+                    {/* Profile Image */}
+                    <div className="space-y-4">
+                        <h4 className="text-lg font-semibold text-white">
+                            Profile Photo
+                        </h4>
+                        <div className="flex items-center gap-6">
+                            <Avatar className="w-24 h-24 border-2 border-white/20">
+                                <AvatarImage
+                                    src={profileData.profileImage || undefined}
                                 />
-                                {errors.name && (
-                                    <p className="text-red-500 text-sm mt-2 animate-fade-in-up">
-                                        {errors.name}
-                                    </p>
-                                )}
-                            </div>
-
-                            <div>
-                                <Label
-                                    htmlFor="travelStyle"
-                                    className="text-sm font-semibold text-gray-700 mb-2 block"
-                                >
-                                    Travel Style
-                                </Label>
-                                <select
-                                    id="travelStyle"
-                                    value={formData.travelStyle}
-                                    onChange={(e) =>
-                                        handleInputChange(
-                                            "travelStyle",
-                                            e.target.value
-                                        )
+                                <AvatarFallback className="text-2xl bg-gradient-to-r from-blue-500 to-purple-600 text-white">
+                                    {profileData.firstName.charAt(0)}
+                                    {profileData.lastName.charAt(0)}
+                                </AvatarFallback>
+                            </Avatar>
+                            <div className="space-y-2">
+                                <Button
+                                    variant="outline"
+                                    className="text-white border-white/30 hover:bg-white/10 bg-transparent"
+                                    onClick={() =>
+                                        document
+                                            .getElementById("image-upload")
+                                            ?.click()
                                     }
-                                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-300"
                                 >
-                                    <option value="">
-                                        Select travel style
-                                    </option>
-                                    {travelStyleOptions.map((style) => (
-                                        <option
-                                            key={style.value}
-                                            value={style.value}
-                                        >
-                                            {style.icon} {style.value}
-                                        </option>
-                                    ))}
-                                </select>
-                            </div>
-                        </div>
-
-                        {/* Bio */}
-                        <div className="animate-fade-in-up stagger-3">
-                            <Label
-                                htmlFor="bio"
-                                className="text-sm font-semibold text-gray-700 mb-2 block"
-                            >
-                                Bio
-                            </Label>
-                            <Textarea
-                                id="bio"
-                                value={formData.bio}
-                                onChange={(e) =>
-                                    handleInputChange("bio", e.target.value)
-                                }
-                                rows={3}
-                                className={`transition-all duration-300 ${
-                                    errors.bio
-                                        ? "border-red-500 focus:border-red-500 focus:ring-red-500"
-                                        : "border-gray-300 focus:border-blue-500 focus:ring-blue-500"
-                                }`}
-                                placeholder="Tell us about yourself and your travel experiences..."
-                                maxLength={500}
-                            />
-                            <div className="flex justify-between items-center mt-2">
-                                {errors.bio && (
-                                    <p className="text-red-500 text-sm animate-fade-in-up">
-                                        {errors.bio}
-                                    </p>
-                                )}
-                                <p className="text-gray-400 text-sm">
-                                    {formData.bio.length}/500
+                                    <Upload className="w-4 h-4 mr-2" />
+                                    Upload Photo
+                                </Button>
+                                <input
+                                    id="image-upload"
+                                    type="file"
+                                    accept="image/*"
+                                    className="hidden"
+                                    onChange={handleImageUpload}
+                                />
+                                <p className="text-xs text-white/50">
+                                    JPG, PNG or GIF. Max size 2MB.
                                 </p>
                             </div>
                         </div>
+                    </div>
 
-                        {/* Travel Interests */}
-                        <div className="animate-fade-in-up stagger-4">
-                            <div className="flex items-center gap-2 mb-4">
-                                <Heart className="w-5 h-5 text-red-500" />
-                                <Label className="text-sm font-semibold text-gray-700">
-                                    Travel Interests
-                                </Label>
-                            </div>
-                            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
-                                {travelInterestsOptions.map((interest) => (
-                                    <button
-                                        key={interest.value}
-                                        type="button"
-                                        onClick={() =>
-                                            handleInterestToggle(interest.value)
-                                        }
-                                        className={`p-3 rounded-xl border transition-all duration-300 transform hover:scale-105 ${
-                                            formData.travelInterests.includes(
-                                                interest.value
-                                            )
-                                                ? `bg-gradient-to-r ${interest.color} text-white border-transparent shadow-medium`
-                                                : "bg-white text-gray-700 border-gray-300 hover:bg-gray-50 hover:border-gray-400"
-                                        }`}
-                                    >
-                                        <div className="text-center">
-                                            <div className="text-2xl mb-1">
-                                                {interest.icon}
-                                            </div>
-                                            <div className="text-xs font-medium">
-                                                {interest.value}
-                                            </div>
-                                        </div>
-                                    </button>
-                                ))}
-                            </div>
-                        </div>
-
-                        {/* Languages */}
-                        <div className="animate-fade-in-up stagger-5">
-                            <div className="flex items-center gap-2 mb-4">
-                                <Languages className="w-5 h-5 text-blue-500" />
-                                <Label className="text-sm font-semibold text-gray-700">
-                                    Languages You Speak
-                                </Label>
-                            </div>
-                            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
-                                {languageOptions.map((language) => (
-                                    <button
-                                        key={language.value}
-                                        type="button"
-                                        onClick={() =>
-                                            handleLanguageToggle(language.value)
-                                        }
-                                        className={`p-3 rounded-xl border transition-all duration-300 transform hover:scale-105 ${
-                                            formData.languages.includes(
-                                                language.value
-                                            )
-                                                ? "bg-gradient-to-r from-green-500 to-emerald-500 text-white border-transparent shadow-medium"
-                                                : "bg-white text-gray-700 border-gray-300 hover:bg-gray-50 hover:border-gray-400"
-                                        }`}
-                                    >
-                                        <div className="text-center">
-                                            <div className="text-2xl mb-1">
-                                                {language.flag}
-                                            </div>
-                                            <div className="text-xs font-medium">
-                                                {language.value}
-                                            </div>
-                                        </div>
-                                    </button>
-                                ))}
-                            </div>
-                        </div>
-
-                        {/* Profile Visibility */}
-                        <div className="animate-fade-in-up stagger-5">
-                            <div className="flex items-center gap-2 mb-4">
-                                <Eye className="w-5 h-5 text-purple-500" />
-                                <Label
-                                    htmlFor="visibility"
-                                    className="text-sm font-semibold text-gray-700"
-                                >
-                                    Profile Visibility
-                                </Label>
-                            </div>
-                            <select
-                                id="visibility"
-                                value={formData.profileVisibility}
+                    {/* Basic Information */}
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label className="block text-sm font-medium text-white/80 mb-2">
+                                First Name
+                            </label>
+                            <Input
+                                value={profileData.firstName}
                                 onChange={(e) =>
                                     handleInputChange(
-                                        "profileVisibility",
+                                        "firstName",
                                         e.target.value
                                     )
                                 }
-                                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-300"
-                            >
-                                <option value="public">
-                                    🌍 Public - Anyone can see my profile
-                                </option>
-                                <option value="friends">
-                                    👥 Friends - Only friends can see my profile
-                                </option>
-                                <option value="private">
-                                    🔒 Private - Only I can see my profile
-                                </option>
-                            </select>
+                                className="bg-white/10 border-white/20 text-white placeholder-white/50"
+                            />
                         </div>
-                    </form>
-                </CardContent>
+                        <div>
+                            <label className="block text-sm font-medium text-white/80 mb-2">
+                                Last Name
+                            </label>
+                            <Input
+                                value={profileData.lastName}
+                                onChange={(e) =>
+                                    handleInputChange(
+                                        "lastName",
+                                        e.target.value
+                                    )
+                                }
+                                className="bg-white/10 border-white/20 text-white placeholder-white/50"
+                            />
+                        </div>
+                        <div>
+                            <label className="block text-sm font-medium text-white/80 mb-2">
+                                Email
+                            </label>
+                            <Input
+                                value={profileData.email}
+                                onChange={(e) =>
+                                    handleInputChange("email", e.target.value)
+                                }
+                                className="bg-white/10 border-white/20 text-white placeholder-white/50"
+                                type="email"
+                            />
+                        </div>
+                        <div>
+                            <label className="block text-sm font-medium text-white/80 mb-2">
+                                Phone
+                            </label>
+                            <Input
+                                value={profileData.phone}
+                                onChange={(e) =>
+                                    handleInputChange("phone", e.target.value)
+                                }
+                                className="bg-white/10 border-white/20 text-white placeholder-white/50"
+                            />
+                        </div>
+                        <div>
+                            <label className="block text-sm font-medium text-white/80 mb-2">
+                                Date of Birth
+                            </label>
+                            <Input
+                                value={profileData.dateOfBirth}
+                                onChange={(e) =>
+                                    handleInputChange(
+                                        "dateOfBirth",
+                                        e.target.value
+                                    )
+                                }
+                                className="bg-white/10 border-white/20 text-white placeholder-white/50"
+                                type="date"
+                            />
+                        </div>
+                        <div>
+                            <label className="block text-sm font-medium text-white/80 mb-2">
+                                Location
+                            </label>
+                            <Input
+                                value={profileData.location}
+                                onChange={(e) =>
+                                    handleInputChange(
+                                        "location",
+                                        e.target.value
+                                    )
+                                }
+                                className="bg-white/10 border-white/20 text-white placeholder-white/50"
+                                placeholder="City, Country"
+                            />
+                        </div>
+                    </div>
 
-                <CardFooter className="flex justify-end gap-3 p-6 bg-gray-50/50 border-t border-white/50">
-                    <Button
-                        type="button"
-                        variant="outline"
-                        onClick={onCancel}
-                        disabled={isLoading}
-                        className="border-gray-300 hover:bg-gray-100 text-gray-700 transition-all duration-300 transform hover:scale-105"
-                    >
-                        Cancel
-                    </Button>
-                    <Button
-                        type="submit"
-                        disabled={isLoading}
-                        onClick={handleSubmit}
-                        className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white transition-all duration-300 transform hover:scale-105 shadow-medium"
-                    >
-                        {isLoading ? (
-                            <>
-                                <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
-                                Saving...
-                            </>
-                        ) : (
-                            <>
-                                <Save className="w-4 h-4 mr-2" />
-                                Save Changes
-                            </>
-                        )}
-                    </Button>
-                </CardFooter>
-            </Card>
+                    {/* Bio */}
+                    <div>
+                        <label className="block text-sm font-medium text-white/80 mb-2">
+                            Bio
+                        </label>
+                        <Textarea
+                            value={profileData.bio}
+                            onChange={(e) =>
+                                handleInputChange("bio", e.target.value)
+                            }
+                            className="bg-white/10 border-white/20 text-white placeholder-white/50 min-h-[100px]"
+                            placeholder="Tell us about yourself and your travel experiences..."
+                        />
+                    </div>
+                </div>
+            )}
+
+            {/* Travel Preferences Tab */}
+            {activeTab === "travel" && (
+                <div className="space-y-6">
+                    {/* Travel Style */}
+                    <div>
+                        <label className="block text-sm font-medium text-white/80 mb-2">
+                            Travel Style
+                        </label>
+                        <Select
+                            value={profileData.travelStyle}
+                            onValueChange={(value) =>
+                                handleInputChange("travelStyle", value)
+                            }
+                        >
+                            <SelectTrigger className="bg-white/10 border-white/20 text-white">
+                                <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                                {travelStyles.map((style) => (
+                                    <SelectItem key={style} value={style}>
+                                        {style.charAt(0).toUpperCase() +
+                                            style.slice(1)}
+                                    </SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
+                    </div>
+
+                    {/* Budget and Availability */}
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label className="block text-sm font-medium text-white/80 mb-2">
+                                Budget Range
+                            </label>
+                            <Select
+                                value={profileData.budget}
+                                onValueChange={(value) =>
+                                    handleInputChange("budget", value)
+                                }
+                            >
+                                <SelectTrigger className="bg-white/10 border-white/20 text-white">
+                                    <SelectValue />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    {budgetRanges.map((budget) => (
+                                        <SelectItem key={budget} value={budget}>
+                                            {budget}
+                                        </SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
+                        </div>
+                        <div>
+                            <label className="block text-sm font-medium text-white/80 mb-2">
+                                Availability
+                            </label>
+                            <Select
+                                value={profileData.availability}
+                                onValueChange={(value) =>
+                                    handleInputChange("availability", value)
+                                }
+                            >
+                                <SelectTrigger className="bg-white/10 border-white/20 text-white">
+                                    <SelectValue />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    {availabilityOptions.map((option) => (
+                                        <SelectItem key={option} value={option}>
+                                            {option}
+                                        </SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
+                        </div>
+                    </div>
+
+                    {/* Languages */}
+                    <div>
+                        <label className="block text-sm font-medium text-white/80 mb-2">
+                            Languages Spoken
+                        </label>
+                        <div className="space-y-3">
+                            <div className="flex gap-2">
+                                <Select
+                                    value={newLanguage}
+                                    onValueChange={setNewLanguage}
+                                >
+                                    <SelectTrigger className="bg-white/10 border-white/20 text-white flex-1">
+                                        <SelectValue placeholder="Select a language" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        {languageOptions.map((language) => (
+                                            <SelectItem
+                                                key={language}
+                                                value={language}
+                                            >
+                                                {language}
+                                            </SelectItem>
+                                        ))}
+                                    </SelectContent>
+                                </Select>
+                                <Button
+                                    onClick={addLanguage}
+                                    className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700"
+                                >
+                                    <Plus className="w-4 h-4" />
+                                </Button>
+                            </div>
+                            <div className="flex flex-wrap gap-2">
+                                {profileData.languages.map((language) => (
+                                    <Badge
+                                        key={language}
+                                        variant="secondary"
+                                        className="bg-blue-500/20 text-blue-300 border border-blue-500/30"
+                                    >
+                                        {language}
+                                        <button
+                                            onClick={() =>
+                                                removeLanguage(language)
+                                            }
+                                            className="ml-2 hover:text-red-300"
+                                        >
+                                            <X className="w-3 h-3" />
+                                        </button>
+                                    </Badge>
+                                ))}
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Travel Interests */}
+                    <div>
+                        <label className="block text-sm font-medium text-white/80 mb-2">
+                            Travel Interests
+                        </label>
+                        <div className="space-y-3">
+                            <div className="flex gap-2">
+                                <Select
+                                    value={newInterest}
+                                    onValueChange={setNewInterest}
+                                >
+                                    <SelectTrigger className="bg-white/10 border-white/20 text-white flex-1">
+                                        <SelectValue placeholder="Select an interest" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        {interestOptions.map((interest) => (
+                                            <SelectItem
+                                                key={interest}
+                                                value={interest}
+                                            >
+                                                {interest
+                                                    .charAt(0)
+                                                    .toUpperCase() +
+                                                    interest.slice(1)}
+                                            </SelectItem>
+                                        ))}
+                                    </SelectContent>
+                                </Select>
+                                <Button
+                                    onClick={addInterest}
+                                    className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700"
+                                >
+                                    <Plus className="w-4 h-4" />
+                                </Button>
+                            </div>
+                            <div className="flex flex-wrap gap-2">
+                                {profileData.travelInterests.map((interest) => (
+                                    <Badge
+                                        key={interest}
+                                        variant="secondary"
+                                        className="bg-green-500/20 text-green-300 border border-green-500/30"
+                                    >
+                                        {interest}
+                                        <button
+                                            onClick={() =>
+                                                removeInterest(interest)
+                                            }
+                                            className="ml-2 hover:text-red-300"
+                                        >
+                                            <X className="w-3 h-3" />
+                                        </button>
+                                    </Badge>
+                                ))}
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Visited Destinations */}
+                    <div>
+                        <label className="block text-sm font-medium text-white/80 mb-2">
+                            Visited Destinations
+                        </label>
+                        <div className="space-y-3">
+                            <div className="flex gap-2">
+                                <Input
+                                    value={newDestination}
+                                    onChange={(e) =>
+                                        setNewDestination(e.target.value)
+                                    }
+                                    placeholder="Add a destination"
+                                    className="bg-white/10 border-white/20 text-white placeholder-white/50 flex-1"
+                                />
+                                <Button
+                                    onClick={addDestination}
+                                    className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700"
+                                >
+                                    <Plus className="w-4 h-4" />
+                                </Button>
+                            </div>
+                            <div className="flex flex-wrap gap-2">
+                                {profileData.visitedDestinations.map(
+                                    (destination) => (
+                                        <Badge
+                                            key={destination}
+                                            variant="secondary"
+                                            className="bg-purple-500/20 text-purple-300 border border-purple-500/30"
+                                        >
+                                            {destination}
+                                            <button
+                                                onClick={() =>
+                                                    removeDestination(
+                                                        destination
+                                                    )
+                                                }
+                                                className="ml-2 hover:text-red-300"
+                                            >
+                                                <X className="w-3 h-3" />
+                                            </button>
+                                        </Badge>
+                                    )
+                                )}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {/* Social Media Tab */}
+            {activeTab === "social" && (
+                <div className="space-y-6">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label className="block text-sm font-medium text-white/80 mb-2">
+                                Instagram
+                            </label>
+                            <div className="relative">
+                                <Instagram className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-white/50" />
+                                <Input
+                                    value={profileData.instagram}
+                                    onChange={(e) =>
+                                        handleInputChange(
+                                            "instagram",
+                                            e.target.value
+                                        )
+                                    }
+                                    className="bg-white/10 border-white/20 text-white placeholder-white/50 pl-10"
+                                    placeholder="@username"
+                                />
+                            </div>
+                        </div>
+                        <div>
+                            <label className="block text-sm font-medium text-white/80 mb-2">
+                                Twitter
+                            </label>
+                            <div className="relative">
+                                <Twitter className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-white/50" />
+                                <Input
+                                    value={profileData.twitter}
+                                    onChange={(e) =>
+                                        handleInputChange(
+                                            "twitter",
+                                            e.target.value
+                                        )
+                                    }
+                                    className="bg-white/10 border-white/20 text-white placeholder-white/50 pl-10"
+                                    placeholder="@username"
+                                />
+                            </div>
+                        </div>
+                        <div>
+                            <label className="block text-sm font-medium text-white/80 mb-2">
+                                LinkedIn
+                            </label>
+                            <div className="relative">
+                                <Linkedin className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-white/50" />
+                                <Input
+                                    value={profileData.linkedin}
+                                    onChange={(e) =>
+                                        handleInputChange(
+                                            "linkedin",
+                                            e.target.value
+                                        )
+                                    }
+                                    className="bg-white/10 border-white/20 text-white placeholder-white/50 pl-10"
+                                    placeholder="username"
+                                />
+                            </div>
+                        </div>
+                        <div>
+                            <label className="block text-sm font-medium text-white/80 mb-2">
+                                Website
+                            </label>
+                            <div className="relative">
+                                <WebsiteIcon className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-white/50" />
+                                <Input
+                                    value={profileData.website}
+                                    onChange={(e) =>
+                                        handleInputChange(
+                                            "website",
+                                            e.target.value
+                                        )
+                                    }
+                                    className="bg-white/10 border-white/20 text-white placeholder-white/50 pl-10"
+                                    placeholder="yourwebsite.com"
+                                />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {/* Privacy Tab */}
+            {activeTab === "privacy" && (
+                <div className="space-y-6">
+                    <div>
+                        <label className="block text-sm font-medium text-white/80 mb-2">
+                            Profile Visibility
+                        </label>
+                        <Select
+                            value={profileData.profileVisibility}
+                            onValueChange={(value) =>
+                                handleInputChange("profileVisibility", value)
+                            }
+                        >
+                            <SelectTrigger className="bg-white/10 border-white/20 text-white">
+                                <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                                <SelectItem value="public">
+                                    Public - Anyone can view
+                                </SelectItem>
+                                <SelectItem value="friends">
+                                    Friends only
+                                </SelectItem>
+                                <SelectItem value="private">
+                                    Private - Only you
+                                </SelectItem>
+                            </SelectContent>
+                        </Select>
+                    </div>
+
+                    <div className="space-y-4">
+                        <h5 className="text-sm font-medium text-white">
+                            Contact Information
+                        </h5>
+                        <div className="space-y-3">
+                            <div className="flex items-center justify-between p-3 bg-white/5 rounded-xl">
+                                <div className="flex items-center gap-3">
+                                    <Mail className="w-4 h-4 text-white/70" />
+                                    <span className="text-white/80 text-sm">
+                                        Show email to others
+                                    </span>
+                                </div>
+                                <Button
+                                    variant="outline"
+                                    size="sm"
+                                    onClick={() =>
+                                        handleInputChange(
+                                            "showEmail",
+                                            !profileData.showEmail
+                                        )
+                                    }
+                                    className={`${
+                                        profileData.showEmail
+                                            ? "bg-green-500/20 border-green-500/30 text-green-300"
+                                            : "bg-white/10 border-white/30 text-white/70"
+                                    }`}
+                                >
+                                    {profileData.showEmail
+                                        ? "Visible"
+                                        : "Hidden"}
+                                </Button>
+                            </div>
+                            <div className="flex items-center justify-between p-3 bg-white/5 rounded-xl">
+                                <div className="flex items-center gap-3">
+                                    <Phone className="w-4 h-4 text-white/70" />
+                                    <span className="text-white/80 text-sm">
+                                        Show phone to others
+                                    </span>
+                                </div>
+                                <Button
+                                    variant="outline"
+                                    size="sm"
+                                    onClick={() =>
+                                        handleInputChange(
+                                            "showPhone",
+                                            !profileData.showPhone
+                                        )
+                                    }
+                                    className={`${
+                                        profileData.showPhone
+                                            ? "bg-green-500/20 border-green-500/30 text-green-300"
+                                            : "bg-white/10 border-white/30 text-white/70"
+                                    }`}
+                                >
+                                    {profileData.showPhone
+                                        ? "Visible"
+                                        : "Hidden"}
+                                </Button>
+                            </div>
+                            <div className="flex items-center justify-between p-3 bg-white/5 rounded-xl">
+                                <div className="flex items-center gap-3">
+                                    <Mail className="w-4 h-4 text-white/70" />
+                                    <span className="text-white/80 text-sm">
+                                        Allow messages from others
+                                    </span>
+                                </div>
+                                <Button
+                                    variant="outline"
+                                    size="sm"
+                                    onClick={() =>
+                                        handleInputChange(
+                                            "allowMessages",
+                                            !profileData.allowMessages
+                                        )
+                                    }
+                                    className={`${
+                                        profileData.allowMessages
+                                            ? "bg-green-500/20 border-green-500/30 text-green-300"
+                                            : "bg-white/10 border-white/30 text-white/70"
+                                    }`}
+                                >
+                                    {profileData.allowMessages
+                                        ? "Allowed"
+                                        : "Blocked"}
+                                </Button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            )}
         </div>
     );
 }

@@ -13,6 +13,7 @@ import {
     LogOut,
     Lightbulb,
     Users,
+    User,
     MapPin,
     BookOpen,
     Plane,
@@ -701,6 +702,15 @@ export default function HomePage() {
                         </div>
 
                         <div className="flex items-center space-x-4">
+                            <Button
+                                variant="ghost"
+                                size="sm"
+                                onClick={() => router.push("/profile")}
+                                className="flex items-center gap-2 text-gray-700 hover:text-blue-600 transition-colors duration-300"
+                            >
+                                <User className="w-4 h-4" />
+                                Profile
+                            </Button>
                             <Button
                                 variant="ghost"
                                 size="sm"
