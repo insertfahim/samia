@@ -32,16 +32,22 @@ export default function SignIn() {
     };
 
     return (
-        <div className="min-h-screen flex items-center justify-center">
-            <div className="max-w-md w-full space-y-8 p-6">
-                <div>
-                    <h2 className="mt-6 text-center text-3xl font-extrabold text-gray-900">
-                        Sign in to your account
+        <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100">
+            <div className="max-w-md w-full space-y-8 p-8">
+                <div className="text-center">
+                    <h2 className="text-3xl font-bold text-gray-900">
+                        Welcome Back
                     </h2>
+                    <p className="mt-2 text-gray-600">
+                        Sign in to your TravelPlan account
+                    </p>
                 </div>
                 <form className="mt-8 space-y-6" onSubmit={handleSubmit}>
                     <div>
-                        <label htmlFor="email" className="sr-only">
+                        <label
+                            htmlFor="email"
+                            className="block text-sm font-medium text-gray-700 mb-1"
+                        >
                             Email address
                         </label>
                         <input
@@ -50,14 +56,17 @@ export default function SignIn() {
                             type="email"
                             autoComplete="email"
                             required
-                            className="relative block w-full px-3 py-2 border border-gray-300 rounded-md placeholder-gray-500 text-gray-900 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
-                            placeholder="Email address"
+                            className="relative block w-full px-3 py-2 border border-gray-300 rounded-md placeholder-gray-500 text-gray-900 focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+                            placeholder="Enter your email"
                             value={email}
                             onChange={(e) => setEmail(e.target.value)}
                         />
                     </div>
                     <div>
-                        <label htmlFor="password" className="sr-only">
+                        <label
+                            htmlFor="password"
+                            className="block text-sm font-medium text-gray-700 mb-1"
+                        >
                             Password
                         </label>
                         <input
@@ -66,15 +75,15 @@ export default function SignIn() {
                             type="password"
                             autoComplete="current-password"
                             required
-                            className="relative block w-full px-3 py-2 border border-gray-300 rounded-md placeholder-gray-500 text-gray-900 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
-                            placeholder="Password"
+                            className="relative block w-full px-3 py-2 border border-gray-300 rounded-md placeholder-gray-500 text-gray-900 focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+                            placeholder="Enter your password"
                             value={password}
                             onChange={(e) => setPassword(e.target.value)}
                         />
                     </div>
 
                     {error && (
-                        <div className="text-red-600 text-sm text-center">
+                        <div className="text-red-600 text-sm text-center bg-red-50 p-3 rounded-md">
                             {error}
                         </div>
                     )}
@@ -83,44 +92,18 @@ export default function SignIn() {
                         <button
                             type="submit"
                             disabled={isLoading}
-                            className="group relative w-full flex justify-center py-2 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 disabled:opacity-50"
+                            className="group relative w-full flex justify-center py-2 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 transition-colors"
                         >
                             {isLoading ? "Signing in..." : "Sign in"}
                         </button>
                     </div>
 
-                    {/* Demo Account Info */}
-                    <div className="bg-blue-50 border border-blue-200 rounded-md p-4">
-                        <h3 className="text-sm font-medium text-blue-800 mb-2">
-                            🚀 Try the Demo Account
-                        </h3>
-                        <div className="text-sm text-blue-700">
-                            <p>
-                                <strong>Email:</strong> demo@example.com
-                            </p>
-                            <p>
-                                <strong>Password:</strong> demo123
-                            </p>
-                        </div>
-                        <button
-                            type="button"
-                            onClick={() => {
-                                setEmail("demo@example.com");
-                                setPassword("demo123");
-                            }}
-                            className="mt-2 text-xs bg-blue-600 text-white px-3 py-1 rounded hover:bg-blue-700"
-                        >
-                            Fill Demo Credentials
-                        </button>
-                    </div>
-
                     <div className="text-center">
-                        `
                         <p className="text-sm text-gray-600">
                             Don&apos;t have an account?{" "}
                             <a
                                 href="/auth/signup"
-                                className="font-medium text-indigo-600 hover:text-indigo-500"
+                                className="font-medium text-blue-600 hover:text-blue-500 transition-colors"
                             >
                                 Sign up
                             </a>

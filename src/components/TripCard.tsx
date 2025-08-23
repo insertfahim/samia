@@ -1,5 +1,6 @@
 "use client";
 
+import React, { useState } from "react";
 import {
     MapPin,
     Calendar,
@@ -8,6 +9,11 @@ import {
     Eye,
     Edit,
     Trash2,
+    Share2,
+    Clock,
+    TrendingUp,
+    CheckCircle,
+    AlertCircle,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -48,6 +54,9 @@ export default function TripCard({
     onDelete,
     onShare,
 }: TripCardProps) {
+    const [isHovered, setIsHovered] = useState(false);
+    const [showActions, setShowActions] = useState(false);
+
     const daysUntilTrip = () => {
         const today = new Date();
         const startDate = new Date(trip.startDate);
@@ -74,87 +83,144 @@ export default function TripCard({
     const getBudgetStatus = () => {
         if (!trip.budget || !trip.stats) return null;
         const percentage = (trip.stats.totalExpenses / trip.budget) * 100;
-        if (percentage >= 90) return { color: "text-red-600", bg: "bg-red-50" };
+        if (percentage >= 90)
+            return {
+                color: "text-red-600",
+                bg: "bg-red-50",
+                icon: AlertCircle,
+            };
         if (percentage >= 75)
-            return { color: "text-yellow-600", bg: "bg-yellow-50" };
-        return { color: "text-green-600", bg: "bg-green-50" };
+            return {
+                color: "text-yellow-600",
+                bg: "bg-yellow-50",
+                icon: Clock,
+            };
+        return {
+            color: "text-green-600",
+            bg: "bg-green-50",
+            icon: CheckCircle,
+        };
+    };
+
+    const getStatusIcon = () => {
+        switch (trip.status) {
+            case "PLANNING":
+                return <Clock className="w-4 h-4" />;
+            case "BOOKED":
+                return <CheckCircle className="w-4 h-4" />;
+            case "IN_PROGRESS":
+                return <TrendingUp className="w-4 h-4" />;
+            case "COMPLETED":
+                return <CheckCircle className="w-4 h-4" />;
+            default:
+                return <Clock className="w-4 h-4" />;
+        }
     };
 
     return (
-        <div className="bg-white rounded-lg shadow-sm border hover:shadow-md transition-shadow duration-200">
-            {/* Header */}
-            <div className="p-6 border-b border-gray-100">
-                <div className="flex items-start justify-between mb-3">
+        <div
+            className="group relative bg-white rounded-2xl shadow-soft border border-gray-100 overflow-hidden transition-all duration-500 hover:shadow-strong hover:-translate-y-2"
+            onMouseEnter={() => setIsHovered(true)}
+            onMouseLeave={() => setIsHovered(false)}
+        >
+            {/* Gradient Overlay on Hover */}
+            <div
+                className={`absolute inset-0 bg-gradient-to-br from-blue-50/50 to-purple-50/50 opacity-0 transition-opacity duration-500 ${
+                    isHovered ? "opacity-100" : ""
+                }`}
+            />
+
+            {/* Header with Status */}
+            <div className="relative p-6 border-b border-gray-100">
+                <div className="flex items-start justify-between mb-4">
                     <div className="flex-1 min-w-0">
-                        <h3 className="text-lg font-semibold text-gray-900 truncate">
+                        <div className="flex items-center gap-2 mb-2">
+                            {getStatusIcon()}
+                            <span
+                                className={`px-3 py-1 text-xs font-semibold rounded-full transition-all duration-300 ${getTripStatusColor(
+                                    trip.status
+                                )}`}
+                            >
+                                {getTripStatusText(trip.status)}
+                            </span>
+                        </div>
+                        <h3 className="text-xl font-bold text-gray-900 truncate mb-2 group-hover:text-blue-600 transition-colors duration-300">
                             {trip.title}
                         </h3>
                         {trip.description && (
-                            <p className="text-sm text-gray-600 mt-1 line-clamp-2">
+                            <p className="text-sm text-gray-600 line-clamp-2 leading-relaxed">
                                 {trip.description}
                             </p>
                         )}
                     </div>
-                    <div className="flex items-center gap-2 ml-4">
-                        <span
-                            className={`px-2 py-1 text-xs font-medium rounded-full ${getTripStatusColor(
-                                trip.status
-                            )}`}
-                        >
-                            {getTripStatusText(trip.status)}
-                        </span>
-                    </div>
                 </div>
 
-                {/* Trip Details */}
-                <div className="space-y-2">
-                    <div className="flex items-center gap-2 text-sm text-gray-600">
-                        <MapPin className="w-4 h-4" />
-                        <span>{trip.destination}</span>
+                {/* Trip Details with Icons */}
+                <div className="space-y-3">
+                    <div className="flex items-center gap-3 text-sm text-gray-600 group-hover:text-gray-700 transition-colors duration-300">
+                        <div className="p-2 bg-blue-50 rounded-lg group-hover:bg-blue-100 transition-colors duration-300">
+                            <MapPin className="w-4 h-4 text-blue-600" />
+                        </div>
+                        <span className="font-medium">{trip.destination}</span>
                     </div>
-                    <div className="flex items-center gap-2 text-sm text-gray-600">
-                        <Calendar className="w-4 h-4" />
-                        <span>
+                    <div className="flex items-center gap-3 text-sm text-gray-600 group-hover:text-gray-700 transition-colors duration-300">
+                        <div className="p-2 bg-purple-50 rounded-lg group-hover:bg-purple-100 transition-colors duration-300">
+                            <Calendar className="w-4 h-4 text-purple-600" />
+                        </div>
+                        <span className="font-medium">
                             {formatDateRange(trip.startDate, trip.endDate)}
                         </span>
                     </div>
                     {trip.budget && (
-                        <div className="flex items-center gap-2 text-sm text-gray-600">
-                            <DollarSign className="w-4 h-4" />
-                            <span>Budget: {formatCurrency(trip.budget)}</span>
+                        <div className="flex items-center gap-3 text-sm text-gray-600 group-hover:text-gray-700 transition-colors duration-300">
+                            <div className="p-2 bg-green-50 rounded-lg group-hover:bg-green-100 transition-colors duration-300">
+                                <DollarSign className="w-4 h-4 text-green-600" />
+                            </div>
+                            <span className="font-medium">
+                                Budget: {formatCurrency(trip.budget)}
+                            </span>
                         </div>
                     )}
                 </div>
             </div>
 
-            {/* Stats */}
+            {/* Stats Section */}
             {trip.stats && (
-                <div className="px-6 py-4 bg-gray-50">
-                    <div className="grid grid-cols-2 gap-4">
-                        <div>
-                            <p className="text-xs text-gray-500 uppercase tracking-wide">
-                                Packing
-                            </p>
-                            <p className="text-sm font-medium text-gray-900">
-                                {trip.stats.packedItems}/{trip.stats.totalItems}{" "}
-                                items
+                <div className="px-6 py-4 bg-gradient-to-r from-gray-50 to-blue-50/30">
+                    <div className="grid grid-cols-2 gap-4 mb-4">
+                        <div className="bg-white rounded-xl p-4 shadow-soft">
+                            <div className="flex items-center gap-2 mb-2">
+                                <div className="p-1.5 bg-blue-100 rounded-lg">
+                                    <CheckCircle className="w-3 h-3 text-blue-600" />
+                                </div>
+                                <p className="text-xs text-gray-500 uppercase tracking-wide font-semibold">
+                                    Packing
+                                </p>
+                            </div>
+                            <p className="text-lg font-bold text-gray-900 mb-2">
+                                {trip.stats.packedItems}/{trip.stats.totalItems}
                             </p>
                             {trip.stats.totalItems > 0 && (
-                                <div className="w-full bg-gray-200 rounded-full h-1 mt-1">
+                                <div className="w-full bg-gray-200 rounded-full h-2 overflow-hidden">
                                     <div
-                                        className="bg-blue-500 h-1 rounded-full transition-all duration-300"
+                                        className="bg-gradient-to-r from-blue-500 to-blue-600 h-2 rounded-full transition-all duration-1000 ease-out"
                                         style={{
                                             width: `${getProgressPercentage()}%`,
                                         }}
-                                    ></div>
+                                    />
                                 </div>
                             )}
                         </div>
-                        <div>
-                            <p className="text-xs text-gray-500 uppercase tracking-wide">
-                                Bookings
-                            </p>
-                            <p className="text-sm font-medium text-gray-900">
+                        <div className="bg-white rounded-xl p-4 shadow-soft">
+                            <div className="flex items-center gap-2 mb-2">
+                                <div className="p-1.5 bg-green-100 rounded-lg">
+                                    <Users className="w-3 h-3 text-green-600" />
+                                </div>
+                                <p className="text-xs text-gray-500 uppercase tracking-wide font-semibold">
+                                    Bookings
+                                </p>
+                            </div>
+                            <p className="text-lg font-bold text-gray-900">
                                 {trip.stats.confirmedBookings} confirmed
                             </p>
                         </div>
@@ -162,30 +228,30 @@ export default function TripCard({
 
                     {/* Budget Status */}
                     {trip.budget && trip.stats && (
-                        <div className="mt-3">
-                            <div className="flex items-center justify-between text-sm">
-                                <span className="text-gray-500">
-                                    Budget used
+                        <div className="bg-white rounded-xl p-4 shadow-soft">
+                            <div className="flex items-center justify-between mb-3">
+                                <span className="text-sm font-semibold text-gray-700">
+                                    Budget Progress
                                 </span>
-                                <span className="font-medium">
+                                <span className="text-sm font-bold text-gray-900">
                                     {formatCurrency(trip.stats.totalExpenses)} /{" "}
                                     {formatCurrency(trip.budget)}
                                 </span>
                             </div>
-                            <div className="w-full bg-gray-200 rounded-full h-2 mt-1">
+                            <div className="w-full bg-gray-200 rounded-full h-3 overflow-hidden mb-2">
                                 <div
-                                    className={`h-2 rounded-full transition-all duration-300 ${
+                                    className={`h-3 rounded-full transition-all duration-1000 ease-out ${
                                         (trip.stats.totalExpenses /
                                             trip.budget) *
                                             100 >=
                                         90
-                                            ? "bg-red-500"
+                                            ? "bg-gradient-to-r from-red-500 to-red-600"
                                             : (trip.stats.totalExpenses /
                                                   trip.budget) *
                                                   100 >=
                                               75
-                                            ? "bg-yellow-500"
-                                            : "bg-green-500"
+                                            ? "bg-gradient-to-r from-yellow-500 to-orange-500"
+                                            : "bg-gradient-to-r from-green-500 to-emerald-500"
                                     }`}
                                     style={{
                                         width: `${Math.min(
@@ -195,39 +261,66 @@ export default function TripCard({
                                             100
                                         )}%`,
                                     }}
-                                ></div>
+                                />
+                            </div>
+                            <div className="flex items-center gap-2">
+                                {getBudgetStatus()?.icon &&
+                                    React.createElement(
+                                        getBudgetStatus()!.icon,
+                                        { className: "w-4 h-4 text-gray-500" }
+                                    )}
+                                <span className="text-xs text-gray-600">
+                                    {Math.round(
+                                        (trip.stats.totalExpenses /
+                                            trip.budget) *
+                                            100
+                                    )}
+                                    % of budget used
+                                </span>
                             </div>
                         </div>
                     )}
                 </div>
             )}
 
-            {/* Countdown */}
-            <div className="px-6 py-3 bg-blue-50 border-t border-blue-100">
-                <p className="text-sm font-medium text-blue-900">
-                    {getDaysUntilText()}
-                </p>
+            {/* Countdown Section */}
+            <div className="px-6 py-4 bg-gradient-to-r from-blue-500 to-purple-600 text-white">
+                <div className="flex items-center gap-3">
+                    <div className="p-2 bg-white/20 rounded-lg backdrop-blur-sm">
+                        <Clock className="w-4 h-4" />
+                    </div>
+                    <div>
+                        <p className="text-sm font-semibold">
+                            {getDaysUntilText()}
+                        </p>
+                        {daysUntilTrip() > 0 && (
+                            <p className="text-xs opacity-90">
+                                {daysUntilTrip()} days remaining
+                            </p>
+                        )}
+                    </div>
+                </div>
             </div>
 
-            {/* Actions */}
-            <div className="px-6 py-4 border-t border-gray-100">
+            {/* Actions Section */}
+            <div className="px-6 py-4 bg-gray-50 border-t border-gray-100">
                 <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
                         <Button
                             size="sm"
                             onClick={() => onView(trip.id)}
-                            className="flex items-center gap-2"
+                            className="bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white px-4 py-2 rounded-lg transition-all duration-300 transform hover:scale-105 shadow-medium"
                         >
-                            <Eye className="w-4 h-4" />
+                            <Eye className="w-4 h-4 mr-1" />
                             View
                         </Button>
                         <Button
                             variant="outline"
                             size="sm"
                             onClick={() => onEdit(trip.id)}
-                            className="flex items-center gap-2"
+                            className="border-gray-300 hover:bg-gray-50 text-gray-700 px-4 py-2 rounded-lg transition-all duration-300 transform hover:scale-105"
                         >
-                            <Edit className="w-4 h-4" />
+                            <Edit className="w-4 h-4 mr-1" />
                             Edit
                         </Button>
                     </div>
@@ -237,24 +330,29 @@ export default function TripCard({
                                 variant="outline"
                                 size="sm"
                                 onClick={() => onShare(trip.id)}
-                                className="flex items-center gap-2"
+                                className="border-gray-300 hover:bg-gray-50 text-gray-700 px-3 py-2 rounded-lg transition-all duration-300 transform hover:scale-105"
                             >
-                                <Users className="w-4 h-4" />
-                                Share
+                                <Share2 className="w-4 h-4" />
                             </Button>
                         )}
                         <Button
                             variant="outline"
                             size="sm"
                             onClick={() => onDelete(trip.id)}
-                            className="flex items-center gap-2 text-red-600 hover:text-red-700 hover:bg-red-50"
+                            className="border-red-200 hover:bg-red-50 text-red-600 hover:text-red-700 px-3 py-2 rounded-lg transition-all duration-300 transform hover:scale-105"
                         >
                             <Trash2 className="w-4 h-4" />
-                            Delete
                         </Button>
                     </div>
                 </div>
             </div>
+
+            {/* Hover Effect Overlay */}
+            <div
+                className={`absolute inset-0 bg-gradient-to-br from-blue-500/5 to-purple-500/5 opacity-0 transition-opacity duration-500 pointer-events-none ${
+                    isHovered ? "opacity-100" : ""
+                }`}
+            />
         </div>
     );
 }

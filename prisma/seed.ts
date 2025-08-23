@@ -19,7 +19,7 @@ async function main() {
             description:
                 "The City of Light offers iconic landmarks, world-class museums, and unparalleled cuisine.",
             imageUrl:
-                "https://images.unsplash.com/photo-1502602898535-0b7b0b7b0b7b?w=800",
+                "https://images.unsplash.com/photo-1549144511-f099e773c147?w=800&h=600&fit=crop",
             rating: 4.8,
             tags: JSON.stringify([
                 "culture",
@@ -104,7 +104,7 @@ async function main() {
             description:
                 "A vibrant city with stunning temples, bustling markets, and delicious street food.",
             imageUrl:
-                "https://images.unsplash.com/photo-1508009603885-50cf7c079365?w=800",
+                "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=800&h=600&fit=crop",
             rating: 4.4,
             tags: JSON.stringify([
                 "culture",
@@ -155,7 +155,7 @@ async function main() {
             description:
                 "Charming canals, world-class museums, and a unique blend of history and modernity.",
             imageUrl:
-                "https://images.unsplash.com/photo-1512470876302-972faa02aa51?w=800",
+                "https://images.unsplash.com/photo-1534351590666-13e3e96b5017?w=800&h=600&fit=crop",
             rating: 4.4,
             tags: JSON.stringify([
                 "culture",

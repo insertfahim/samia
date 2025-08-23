@@ -306,6 +306,7 @@ export function validateTripDates(
     const start = new Date(startDate);
     const end = new Date(endDate);
     const now = new Date();
+    now.setHours(0, 0, 0, 0);
 
     if (start < now) {
         return "Start date cannot be in the past";
